@@ -3,6 +3,11 @@ Multi-layer multi-purpose network simulating modules
 
 ## Status
 Early prototype (v0.1, in `src/v0.1/`), see `doc/specs.md` and `doc/roadmap.md`.
+v0.1 runs one end-to-end scenario with two simple custom protocols : an
+IP-like network protocol with static routing tables, and a MAC-like datalink
+protocol that splits messages into size-limited frames. An event queue and
+engine drive the simulation, and a Handler plays the part of the physical
+environment carrying frames between linked nodes.
 Real-world protocols (IP, TCP, UDP, etc.) are not implemented : the older
 layer-based code in `src/L2_datalink`, `src/L3_network`, `src/L4_transport` and
 `src/common` is an earlier draft, kept for reference and left out of the
@@ -15,6 +20,11 @@ git clone https://github.com/ilyes-smaouii/nw-sim.git
 cd nw-sim
 cmake -S . -B build
 cmake --build build
+```
+Then run the v0.1 demo (A sends a message to C through B, and every hop gets
+printed) :
+```sh
+./build/bin/v0.1-demo
 ```
 To also build the older layer-based code (doesn't fully compile yet), fetch the
 `lib/cpp-common` submodule and turn the option on :

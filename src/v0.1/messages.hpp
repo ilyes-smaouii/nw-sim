@@ -33,23 +33,22 @@ public:
     Returns string of hex values contained in payload interpreted as binary
     stream, dividing it into blocks of four bits each
    */
-  std::string toHexString() const; // TO-DO : implement
+  std::string toHexString() const;
   /*
     Returns string contained in payload, assuming the binary data of the payload
     can be interpreted as a string
    */
-  std::string toString() const; // TO-DO : implement
+  std::string toString() const;
 
   /*
     Clears all payload data
    */
-  le_return_t clear(); // TO-DO : implement
+  le_return_t clear();
 
   /*
     Overwrites payload data
    */
-  le_return_t assign(const byte_t *data,
-                     std::size_t size); // TO-DO : implement
+  le_return_t assign(const byte_t *data, std::size_t size);
 
   /*
     Returns a copy of the sizeof(T) bytes found at offset, interpreted as a T.
@@ -70,8 +69,10 @@ public:
     return res;
   }
 
-  // TO-DO : check proper overloading for appendData() (mixing templates and
-  // non-templates --> ?)
+  // Note on overloading : without the `requires` clauses below, a call like
+  // appendData(msg.data(), size) on a non-const msg would pick the template
+  // (T = byte_t *, exact match) over the non-template overload (which needs a
+  // byte_t * --> const byte_t * conversion), and append the pointer itself.
 
   /*
     Appends data to the end of the payload
@@ -83,6 +84,7 @@ public:
     Appends data to the end of the payload
   */
   template <typename T>
+    requires(!std::is_pointer_v<T>)
   le_return_t appendData(const T &data, std::size_t size) {
     if (size > sizeof(T)) [[unlikely]] {
       return RETURN_CODE::FAILURE; // Size exceeds the size of the data type
@@ -95,7 +97,9 @@ public:
   /*
     Appends data to the end of the payload
   */
-  template <typename T> le_return_t appendData(const T &data) {
+  template <typename T>
+    requires(!std::is_pointer_v<T>)
+  le_return_t appendData(const T &data) {
     return appendData(data, sizeof(T));
   }
 

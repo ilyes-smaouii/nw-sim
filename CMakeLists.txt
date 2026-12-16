@@ -32,6 +32,13 @@ target_include_directories(nw-sim-v0.1 PUBLIC
   ${SOURCE_DIR}
 )
 
+# --- v0.1 demo ---
+add_executable(v0.1-demo
+  "examples/v0.1_demo.cpp"
+)
+
+target_link_libraries(v0.1-demo PRIVATE nw-sim-v0.1)
+
 # --- Legacy code (optional) ---
 if(NW_SIM_BUILD_LEGACY)
   # Library: cpp_common (git submodule, see README)

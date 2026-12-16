@@ -33,9 +33,17 @@ le_return_t Message::appendDataFromMsg(const Message &msg) {
 }
 
 std::string Message::toString() const {
+  return std::string(m_payload.begin(), m_payload.end());
+}
+
+std::string Message::toHexString() const {
+  static constexpr char HEX_DIGITS[]{"0123456789abcdef"};
   std::string result;
+  result.reserve(3 * m_payload.size());
   for (const auto &byte : m_payload) {
-    result += std::to_string(byte) + " ";
+    result += HEX_DIGITS[byte >> 4];
+    result += HEX_DIGITS[byte & 0x0F];
+    result += ' ';
   }
   return result;
 }
