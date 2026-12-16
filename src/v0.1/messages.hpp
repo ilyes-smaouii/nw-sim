@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstring>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -50,14 +51,23 @@ public:
   le_return_t assign(const byte_t *data,
                      std::size_t size); // TO-DO : implement
 
-  template <typename T> T const &getDataAs(std::size_t offset) const {
+  /*
+    Returns a copy of the sizeof(T) bytes found at offset, interpreted as a T.
+    Uses std::memcpy rather than reinterpret_cast, since the latter would
+    cast away const and break alignment/strict aliasing rules (UB).
+   */
+  template <typename T> T getDataAs(std::size_t offset) const {
+    static_assert(std::is_trivially_copyable_v<T>);
     auto _size = size();
-    if (offset >= _size) [[unlikely]] {
+    if (offset + sizeof(T) > _size) [[unlikely]] {
       throw std::runtime_error("Message::getDataAs() error : offset (" +
-                               std::to_string(offset) + ") >= size (" +
+                               std::to_string(offset) + ") + sizeof(T) (" +
+                               std::to_string(sizeof(T)) + ") > size (" +
                                std::to_string(_size) + ") !");
     }
-    return *reinterpret_cast<T *>(m_payload.data() + offset);
+    T res;
+    std::memcpy(&res, m_payload.data() + offset, sizeof(T));
+    return res;
   }
 
   // TO-DO : check proper overloading for appendData() (mixing templates and

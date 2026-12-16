@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <type_traits>
 #include <unordered_map>
 #include <utility>
 
@@ -37,14 +38,22 @@ public:
 #undef DEF_PROTOCOL_TYPE
   using event_t = Event;
 
-  template <typename T> std::uint32_t getTypeNumber();
-
+  /*
+    Returns the type number associated with protocol type T (0 if T is not
+    handled).
+    Note : explicit specializations are not allowed at class scope in standard
+    C++ (GCC rejects them), so this uses a chain of `if constexpr` instead.
+   */
+  template <typename T> static constexpr std::uint32_t getTypeNumber() {
 #define DEFINE_ENTITY_TYPE(entity_type_number, protocol_t)                     \
-  template <> std::uint32_t getTypeNumber<protocol_t>() {                      \
+  if constexpr (std::is_same_v<T, protocol_t>) {                               \
     return entity_type_number;                                                 \
-  }
-  APPLY_ON_ALL_HANDLED_ENTITY_TYPES(DEFINE_ENTITY_TYPE)
+  } else
+    APPLY_ON_ALL_HANDLED_ENTITY_TYPES(DEFINE_ENTITY_TYPE) {
+      return 0;
+    }
 #undef DEFINE_ENTITY_TYPE
+  }
 
   template <typename T>
   constexpr bool isTypeMatchingTypeNumber(std::uint32_t type_number) {
