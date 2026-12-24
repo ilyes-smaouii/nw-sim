@@ -3,7 +3,7 @@
 // #include "../../common/misc.hpp"
 
 #include "ip-specs.hpp"
-#include "../../L2_datalink/mac/mac-specs.hpp"
+#include "../../L2_datalink/MAC/mac-specs.hpp"
 #include <utility>
 
 namespace cns = common_ns;
